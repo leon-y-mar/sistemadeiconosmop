@@ -1,0 +1,305 @@
+<title>Anuncio de Recoger</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a design-review wall. Diagnosis up top, then a row of live phones (one per direction) each with its rationale underneath. */
+:root {
+  --wall: #ECEEEA;        /* page */
+  --paper: #FFFFFF;       /* panels */
+  --ink: #1C2320;
+  --muted: #5E6A64;
+  --rule: #D7DCD6;
+  --mark: #0F6B47;        /* review highlights on the page itself */
+  --display: "Bricolage Grotesque", "Space Grotesk", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, Segoe UI, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  /* the app's own tokens (stay fixed in both page themes: they are the product under review) */
+  --app-bg: #FFFFFF; --app-ink: #1E1E1E; --app-sub: #6B6F6D; --app-line: #ECEDEB; --app-band: #F5F6F4;
+  --g: #0F6B47; --g-ink: #0F5C3D; --g-soft: #E8F3ED; --g-line: #CFE6D9; --nuevo: #FFE7B3; --nuevo-ink: #6B4A00;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wall: #121614; --paper: #1A201D; --ink: #E7ECE9; --muted: #9BA8A1; --rule: #2B3430; --mark: #59C595; color-scheme: dark; } }
+:root[data-theme="dark"] { --wall: #121614; --paper: #1A201D; --ink: #E7ECE9; --muted: #9BA8A1; --rule: #2B3430; --mark: #59C595; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--wall); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1800px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+
+header.top { padding-block: 40px 8px; display: grid; gap: 14px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .04em; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(32px, 5vw, 58px); line-height: .98; letter-spacing: -0.03em; margin: 0; max-width: 18ch; text-wrap: balance; }
+.lede { max-width: 66ch; color: var(--muted); margin: 0; font-size: 16px; }
+
+.diag { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; padding-block: 24px 8px; }
+.fact { background: var(--paper); border: 1px solid var(--rule); border-radius: 14px; padding: 18px; display: grid; gap: 6px; align-content: start; }
+.fact .k { font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.fact .h { font-weight: 600; }
+.fact p { margin: 0; color: var(--muted); font-size: 14px; }
+.fact a { color: var(--mark); }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding-block: 28px 14px; }
+.toolbar h2 { font-family: var(--display); font-size: 24px; margin: 0; letter-spacing: -0.01em; }
+.spacer { flex: 1; }
+.btn { border: 1px solid var(--rule); background: var(--paper); border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 500; }
+.btn:hover { border-color: var(--mark); }
+
+.wall { display: grid; grid-template-columns: repeat(auto-fill, 336px); justify-content: center; gap: 28px 20px; padding-block: 4px 24px; }
+.col { scroll-snap-align: start; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.col-h { display: flex; align-items: baseline; gap: 8px; }
+.col-h .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid var(--rule); border-radius: 6px; padding: 1px 6px; }
+.col-h .tag.rec { color: var(--wall); background: var(--mark); border-color: var(--mark); }
+.col-h h3 { margin: 0; font-family: var(--display); font-size: 20px; letter-spacing: -0.01em; }
+.notes { background: var(--paper); border: 1px solid var(--rule); border-radius: 14px; padding: 16px; display: grid; gap: 10px; font-size: 14px; }
+.notes p { margin: 0; }
+.pc { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.pc li { padding-left: 18px; position: relative; color: var(--muted); }
+.pc li::before { position: absolute; left: 0; font-family: var(--mono); }
+.pc.pro li::before { content: "+"; color: var(--mark); }
+.pc.con li::before { content: "–"; }
+
+.verdict { background: var(--paper); border: 1px solid var(--rule); border-radius: 18px; padding: 24px; display: grid; gap: 12px; margin-block: 12px 56px; }
+.verdict h2 { font-family: var(--display); font-size: clamp(22px, 3vw, 30px); margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+.verdict p { margin: 0; max-width: 72ch; }
+.verdict ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 72ch; }
+footer { color: var(--muted); font-size: 12px; padding-block: 0 40px; }
+
+/* ---------- phone ---------- */
+.phone { width: 336px; height: 690px; border-radius: 44px; background: #0E1110; padding: 10px; position: relative; box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 20px 40px -24px rgba(0,0,0,.35); }
+.screen { width: 100%; height: 100%; border-radius: 35px; overflow: hidden; background: #2A2E2C; position: relative; font-family: var(--body); color: var(--app-ink); font-size: 14px; }
+.status { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 26px; color: #fff; font-weight: 600; font-size: 14px; }
+.sheet-behind { position: absolute; left: 14px; right: 14px; top: 50px; height: 20px; background: #B9BDBA; border-radius: 14px 14px 0 0; }
+.sheet { position: absolute; left: 0; right: 0; top: 60px; bottom: 0; background: var(--app-bg); border-radius: 16px 16px 0 0; display: flex; flex-direction: column; overflow: hidden; }
+.grab { width: 36px; height: 5px; border-radius: 3px; background: #CFD2D0; margin: 7px auto 0; flex: none; }
+.nav { height: 46px; display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; border-bottom: 1px solid var(--app-line); flex: none; }
+.nav b { text-align: center; font-weight: 500; font-size: 15px; }
+.nav .ic { justify-self: center; color: var(--app-sub); }
+.body { flex: 1; overflow-y: auto; overflow-x: hidden; position: relative; scrollbar-width: none; }
+.body::-webkit-scrollbar { display: none; }
+.home { position: absolute; bottom: 7px; left: 50%; width: 120px; height: 5px; border-radius: 3px; background: #1E1E1E; transform: translateX(-50%); z-index: 4; }
+
+.seg { margin: 14px 16px 0; border: 1px solid #DADDDA; border-radius: 999px; padding: 4px; display: grid; grid-template-columns: 1fr 1fr; position: relative; }
+.seg button { border: 0; background: none; height: 38px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--app-ink); position: relative; z-index: 1; transition: color .2s; }
+.seg .thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: var(--g); transition: transform .28s cubic-bezier(.3,.7,.2,1); }
+.seg[data-mode="pickup"] .thumb { transform: translateX(100%); }
+.seg button[aria-pressed="true"] { color: #fff; }
+.pill-new { font-size: 10px; font-weight: 700; letter-spacing: .02em; background: var(--nuevo); color: var(--nuevo-ink); border-radius: 999px; padding: 1px 6px; }
+.seg button[aria-pressed="true"] .pill-new { background: rgba(255,255,255,.22); color: #fff; }
+
+.sec { padding: 16px 16px 6px; font-weight: 600; font-size: 14px; }
+.band { height: 10px; background: var(--app-band); margin-top: 8px; }
+.row { display: grid; grid-template-columns: 24px 1fr auto; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--app-line); width: 100%; text-align: left; border-left: 0; border-right: 0; border-top: 0; background: none; }
+.row .t { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .s { font-size: 12px; color: var(--app-sub); }
+.row .m { min-width: 0; }
+.row.cur .t, .row.cur .ic { color: var(--g); }
+.row .ic { color: #8A8F8C; display: flex; }
+.row .r { font-size: 12px; color: var(--app-sub); text-align: right; font-variant-numeric: tabular-nums; }
+.open { color: var(--g); font-weight: 600; }
+.radio { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #B9BEBB; }
+.row[aria-pressed="true"] .radio { border: 5px solid var(--g); }
+
+/* original floating tooltip */
+.tip { position: absolute; left: 10px; right: 10px; top: 72px; z-index: 3; border-radius: 6px; padding: 14px 16px; animation: pop .25s ease-out; }
+.tip::before { content: ""; position: absolute; top: -7px; right: 64px; width: 14px; height: 14px; transform: rotate(45deg); background: inherit; border-left: inherit; border-top: inherit; }
+.tip.solid { background: var(--g); color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.tip b { display: block; font-size: 15px; margin-bottom: 4px; }
+.tip p { margin: 0; font-size: 13px; line-height: 1.45; opacity: .95; }
+@keyframes pop { from { transform: translateY(-4px); opacity: 0; } }
+
+/* v1 soft tint coach mark */
+.tip.soft { background: var(--g-soft); color: var(--g-ink); border: 1px solid var(--g-line); border-radius: 12px; padding: 12px 36px 12px 14px; display: grid; grid-template-columns: 22px 1fr; gap: 10px; box-shadow: 0 8px 22px -12px rgba(15,92,61,.35); }
+.tip.soft b { font-size: 14px; margin: 0 0 2px; }
+.tip.soft p { color: #2F5A47; }
+.x { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border: 0; background: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: inherit; opacity: .7; }
+.x:hover { opacity: 1; background: rgba(0,0,0,.05); }
+
+/* v2 inline hint */
+.hint { margin: 10px 16px 0; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--app-sub); animation: pop .25s ease-out; }
+.hint .ic { color: #B8860B; flex: none; display: flex; }
+.hint .link { border: 0; background: none; color: var(--g); font-weight: 600; padding: 0; font-size: 13px; white-space: nowrap; }
+
+/* v3 illustrated card */
+.card { margin: 14px 16px 0; background: #F3F6F3; border-radius: 14px; display: grid; grid-template-columns: 1fr 92px; gap: 6px; padding: 14px 8px 14px 14px; position: relative; animation: pop .25s ease-out; }
+.card b { font-size: 15px; display: block; margin-bottom: 2px; }
+.card p { margin: 0 0 8px; font-size: 13px; color: var(--app-sub); line-height: 1.4; }
+.card .go { border: 0; background: none; padding: 0; color: var(--g); font-weight: 600; font-size: 13px; display: inline-flex; gap: 4px; align-items: center; }
+.card .art { align-self: center; }
+.card .art svg { width: 100%; height: auto; display: block; }
+.card .x { top: 4px; right: 4px; color: var(--app-sub); }
+
+/* v4 option cards */
+.opts { margin: 14px 16px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.opt { border: 1.5px solid #DADDDA; background: #fff; border-radius: 14px; padding: 12px; text-align: left; display: grid; gap: 6px; position: relative; transition: border-color .2s, background .2s; }
+.opt[aria-pressed="true"] { border-color: var(--g); background: var(--g-soft); }
+.opt .top { display: flex; justify-content: space-between; align-items: center; }
+.opt .ic { color: var(--app-ink); display: flex; }
+.opt[aria-pressed="true"] .ic { color: var(--g); }
+.opt b { font-size: 15px; font-weight: 600; }
+.opt .meta { font-size: 12px; color: var(--app-sub); line-height: 1.35; }
+.opt .meta strong { color: var(--g-ink); font-weight: 600; }
+.opt .dot { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #B9BEBB; }
+.opt[aria-pressed="true"] .dot { border: 5px solid var(--g); }
+
+.empty-note { padding: 10px 16px; font-size: 11px; color: var(--app-sub); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">Revisión de diseño · Método de entrega · Lanzamiento de “Recoger”</span>
+    <h1>¿Cómo anunciar Recoger sin que grite más que el botón?</h1>
+    <p class="lede">Cuatro direcciones para presentar el nuevo método de entrega, comparadas con el diseño actual. Todos los teléfonos funcionan: cambia entre Delivery y Recoger, cierra los avisos y usa “Reiniciar” para volver a verlos.</p>
+  </header>
+
+  <section class="diag" aria-label="Diagnóstico">
+    <div class="fact"><span class="k">6.1 : 1</span><span class="h">El contraste no es el problema</span><p>Blanco sobre el verde del aviso pasa WCAG AA (mínimo 4.5 : 1 para texto normal). Lo que molesta es el <em>peso</em>: es la superficie saturada más grande de la pantalla.</p></div>
+    <div class="fact"><span class="k">2 = 1</span><span class="h">Mismo verde, dos significados</span><p>El aviso usa el mismo relleno que el segmento seleccionado. El ojo lo lee como otro control, y compite con “Delivery”, que es la acción activa.</p></div>
+    <div class="fact"><span class="k">0</span><span class="h">Formas de cerrarlo</span><p>El aviso tapa “Dirección actual” y no tiene ×. Solo desaparece si adivinas que debes tocar Recoger.</p></div>
+  </section>
+
+  <div class="toolbar">
+    <h2>Direcciones</h2>
+    <span class="spacer"></span>
+    <button class="btn" id="reset-all">Reiniciar todos</button>
+  </div>
+
+  <div class="wall" id="wall"></div>
+
+  <section class="verdict">
+    <h2>Mi recomendación: D, con la etiqueta de B como refuerzo</h2>
+    <p>El aviso existe porque el control segmentado no explica nada por sí solo: “Recoger” es una palabra sin contexto. Si la opción lleva su propio beneficio (“sin costo de envío”, “listo en ~10 min”), el aviso sobra. El verde vuelve a ser solo el color de lo que se puede tocar y de lo que está seleccionado.</p>
+    <ol>
+      <li><strong>D</strong> resuelve la causa: cada método se explica dentro de su opción. Ocupa casi la misma altura que el segmentado más el aviso.</li>
+      <li><strong>B</strong> sirve si el control segmentado es intocable por el sistema de diseño. Es lo mínimo viable y no tapa contenido.</li>
+      <li><strong>C</strong> funciona para campañas: tiene más presencia de marca, pero pide una ilustración por aviso y empuja la lista hacia abajo.</li>
+      <li><strong>A</strong> es el arreglo rápido del diseño actual: mismo patrón, menos peso y con ×. Mantiene el problema de tapar contenido.</li>
+    </ol>
+    <p style="color:var(--muted);font-size:13px">Por validar con datos reales: tiempos y costos de las opciones son de ejemplo. Antes de decidir, mide en un test A/B la tasa de selección de Recoger y la tasa de cierre del aviso (A, B, C) frente a D.</p>
+  </section>
+  <footer>Direcciones y tiendas son datos de ejemplo. Ilustración de la tarjeta C: set “Isométrica Café”.</footer>
+</div>
+
+<script>
+const ILLUS = /*__ILLUS__*/'';
+const I = {
+  back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>',
+  bike: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16 9 9h6l3.5 7M9 9 12 16h1M14 6h2l-1 3"/></svg>',
+  store: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1-4H5zM5 9v10h14V9M10 19v-5h4v5"/></svg>',
+  pinFill: '<svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>',
+  pin: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-6.5-7.2-6.5-12a6.5 6.5 0 0 1 13 0c0 4.8-6.5 12-6.5 12z"/><circle cx="12" cy="9" r="2.3"/></svg>',
+  x: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  spark: '<svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c.6 4.6 2.4 7.4 7.5 8.1v1.8C14.4 12.6 12.6 15.4 12 20h-1.4c-.6-4.6-2.4-7.4-7.5-8.1v-1.8C8.2 9.4 10 6.6 10.6 2z"/></svg>',
+  bag: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+  arrow: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>',
+};
+const ADDR = [
+  ['Calle Las Orquídeas 102', 'Casa'],
+  ['Av. Javier Prado Este 4200', 'Trabajo'],
+  ['Jr. Junín 515', 'Otros'],
+  ['Av. Benavides 1180', 'Otros'],
+];
+const STORES = [
+  ['Tienda Miraflores Centro', '0.8 km', '~8 min'],
+  ['Tienda Óvalo Gutiérrez', '1.6 km', '~10 min'],
+  ['Tienda San Isidro', '2.3 km', '~12 min'],
+  ['Tienda Barranco', '3.1 km', '~15 min'],
+];
+
+const VARIANTS = [
+  { id: 'orig', tag: 'Actual', name: 'Aviso sólido', rec: false,
+    lead: 'El diseño de hoy, reconstruido para comparar.',
+    pro: ['Imposible no verlo'], con: ['Mismo verde que el control activo', 'Tapa “Dirección actual”', 'Sin forma explícita de cerrarlo'] },
+  { id: 'a', tag: 'A', name: 'Tinte suave', rec: false,
+    lead: 'El mismo coach mark, con menos peso: fondo verde al 8%, texto verde oscuro (7 : 1), ícono y botón ×.',
+    pro: ['Cambio mínimo sobre lo que ya existe', 'Se distingue del control: es superficie, no botón'], con: ['Sigue tapando contenido', 'Un aviso flotante más en la app'] },
+  { id: 'b', tag: 'B', name: 'Etiqueta Nuevo', rec: false,
+    lead: 'Una etiqueta “Nuevo” en el segmento y una línea de texto debajo. Nada flota.',
+    pro: ['Cero contenido tapado', 'El amarillo de la etiqueta no compite con el verde', 'Se puede dejar varias sesiones sin cansar'], con: ['Bajo impacto si el usuario va apurado', 'Depende de una buena línea de texto'] },
+  { id: 'c', tag: 'C', name: 'Tarjeta ilustrada', rec: false,
+    lead: 'Una tarjeta dentro del flujo, sobre un gris verdoso neutro, con ilustración y una acción de texto en verde.',
+    pro: ['Presencia y calidez de marca', 'El verde queda solo en la acción “Probar”', 'Reutilizable para futuras campañas'], con: ['Empuja la lista unos 100 px', 'Pide una ilustración por aviso'] },
+  { id: 'd', tag: 'D', name: 'Opciones con contexto', rec: true,
+    lead: 'El segmentado se vuelve dos opciones que se explican solas. El beneficio es el anuncio.',
+    pro: ['No necesita aviso: la novedad vive en la opción', 'Ayuda a decidir en cada pedido, no solo la primera vez', 'El verde marca solo la selección'], con: ['Cambia un componente del sistema', 'Requiere datos de tiempo y costo en tiempo real'] },
+];
+
+const state = {};
+const fresh = () => ({ mode: 'delivery', promo: true, addr: 0, store: 0 });
+
+function segment(v, s) {
+  const newPill = v.id === 'b' && s.promo ? '<span class="pill-new">Nuevo</span>' : '';
+  return `<div class="seg" data-mode="${s.mode}" role="group" aria-label="Método de entrega"><span class="thumb"></span>
+    <button data-act="mode" data-v="delivery" aria-pressed="${s.mode === 'delivery'}">${I.bike}Delivery</button>
+    <button data-act="mode" data-v="pickup" aria-pressed="${s.mode === 'pickup'}">${I.store}Recoger${newPill}</button></div>`;
+}
+function options(s) {
+  return `<div class="opts" role="group" aria-label="Método de entrega">
+    <button class="opt" data-act="mode" data-v="delivery" aria-pressed="${s.mode === 'delivery'}"><span class="top"><span class="ic">${I.bike}</span><span class="dot"></span></span><b>Delivery</b><span class="meta">25–35 min<br>Envío S/ 6.90</span></button>
+    <button class="opt" data-act="mode" data-v="pickup" aria-pressed="${s.mode === 'pickup'}"><span class="top"><span class="ic">${I.bag}</span><span class="pill-new">Nuevo</span></span><b>Recoger</b><span class="meta">Listo en ~10 min<br><strong>Sin costo de envío</strong></span></button></div>`;
+}
+function promo(v, s) {
+  if (!s.promo) return '';
+  if (v.id === 'orig') return `<div class="tip solid" role="note"><b>¡Nuevo método de entrega!</b><p>Pide y paga desde el app. Recoge tu pedido en tienda.</p></div>`;
+  if (v.id === 'a') return `<div class="tip soft" role="note"><span style="display:flex;color:var(--g)">${I.bag}</span><div><b>Nuevo: recoge en tienda</b><p>Pide y paga desde el app. Recoge sin hacer cola.</p></div><button class="x" data-act="close" aria-label="Cerrar aviso">${I.x}</button></div>`;
+  if (v.id === 'b') return `<div class="hint"><span class="ic">${I.spark}</span><span style="min-width:0">Nuevo: recoge en tienda, sin envío.</span><button class="link" data-act="mode" data-v="pickup">Probar</button></div>`;
+  if (v.id === 'c') return `<div class="card"><div><b>Recoge en tienda</b><p>Pide y paga desde el app. Tu bebida te espera lista en la barra.</p><button class="go" data-act="mode" data-v="pickup">Probar Recoger ${I.arrow}</button></div><div class="art" aria-hidden="true">${ILLUS}</div><button class="x" data-act="close" aria-label="Cerrar tarjeta">${I.x}</button></div>`;
+  return '';
+}
+function content(s) {
+  if (s.mode === 'delivery') {
+    const cur = ADDR[s.addr];
+    return `<div class="sec">Dirección actual</div>
+      <div class="row cur"><span class="ic">${I.pinFill}</span><span class="m"><div class="t">${cur[0]}</div><div class="s">${cur[1]}</div></span><span></span></div>
+      <div class="band"></div><div class="sec">Selecciona tu dirección de entrega</div>
+      ${ADDR.map((a, i) => `<button class="row" data-act="addr" data-v="${i}" aria-pressed="${s.addr === i}"><span class="ic">${I.pin}</span><span class="m"><div class="t">${a[0]}</div><div class="s">${a[1]}</div></span><span class="radio"></span></button>`).join('')}`;
+  }
+  const st = STORES[s.store];
+  return `<div class="sec">Recoges en</div>
+    <div class="row cur"><span class="ic">${I.store}</span><span class="m"><div class="t">${st[0]}</div><div class="s"><span class="open">Abierto</span> · hasta 22:00</div></span><span class="r">Listo<br>${st[2]}</span></div>
+    <div class="band"></div><div class="sec">Tiendas cerca de ti</div>
+    ${STORES.map((t, i) => `<button class="row" data-act="store" data-v="${i}" aria-pressed="${s.store === i}"><span class="ic">${I.pin}</span><span class="m"><div class="t">${t[0]}</div><div class="s">${t[1]} · listo ${t[2]}</div></span><span class="radio"></span></button>`).join('')}`;
+}
+function screen(v) {
+  const s = state[v.id];
+  const head = v.id === 'd' ? options(s) : segment(v, s);
+  return `<div class="phone"><div class="screen">
+    <div class="status"><span>9:41</span><span style="font-size:12px;letter-spacing:2px">●●● ▲ ▮</span></div>
+    <div class="sheet-behind"></div>
+    <div class="sheet"><div class="grab"></div>
+      <div class="nav"><span class="ic">${I.back}</span><b>Método de entrega</b><span></span></div>
+      <div class="body">${head}${promo(v, s)}${content(s)}<div style="height:28px"></div></div>
+    </div><div class="home"></div></div></div>`;
+}
+function column(v) {
+  return `<div class="col" data-col="${v.id}">
+    <div class="col-h"><span class="tag">${v.tag}</span><h3>${v.name}</h3>${v.rec ? '<span class="tag rec">recomendada</span>' : ''}</div>
+    <div data-phone="${v.id}">${screen(v)}</div>
+    <div class="notes"><p>${v.lead}</p><ul class="pc pro">${v.pro.map((x) => `<li>${x}</li>`).join('')}</ul><ul class="pc con">${v.con.map((x) => `<li>${x}</li>`).join('')}</ul>
+    <button class="btn" data-act="reset" style="justify-self:start">Reiniciar</button></div></div>`;
+}
+function paint(id) {
+  const v = VARIANTS.find((x) => x.id === id);
+  const host = document.querySelector(`[data-phone="${id}"]`);
+  const sc = host.querySelector('.body')?.scrollTop || 0;
+  host.innerHTML = screen(v);
+  host.querySelector('.body').scrollTop = sc;
+}
+VARIANTS.forEach((v) => (state[v.id] = fresh()));
+const wall = document.getElementById('wall');
+wall.innerHTML = VARIANTS.map(column).join('');
+
+wall.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.closest('[data-col]').dataset.col, s = state[id], act = b.dataset.act;
+  if (act === 'mode') { s.mode = b.dataset.v; if (s.mode === 'pickup' && id !== 'd') s.promo = false; }
+  else if (act === 'close') s.promo = false;
+  else if (act === 'addr') s.addr = +b.dataset.v;
+  else if (act === 'store') s.store = +b.dataset.v;
+  else if (act === 'reset') state[id] = fresh();
+  paint(id);
+});
+document.getElementById('reset-all').addEventListener('click', () => VARIANTS.forEach((v) => { state[v.id] = fresh(); paint(v.id); }));
+</script>
