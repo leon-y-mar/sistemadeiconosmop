@@ -1,0 +1,294 @@
+<title>Isométrica Café</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: catalog like a type foundry — sticky search bar, filter row, specimen grid; #id opens a specimen sheet */
+:root {
+  --paper: #F1F2EE;      /* page */
+  --sheet: #FFFFFF;      /* cards */
+  --ink: #1B2420;
+  --muted: #5F6B65;
+  --line: #DCE0DA;
+  --pine: #1D6B57;
+  --pine-ink: #FFFFFF;
+  --coral: #E05A3E;
+  --canvas: #F6F4EF;     /* default illustration backdrop */
+  --chip: #E6EAE4;
+  --display: "Bricolage Grotesque", "Space Grotesk", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, Segoe UI, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #121715; --sheet: #1A211E; --ink: #E9EEEA; --muted: #9AA7A0; --line: #2A3430;
+  --pine: #4FB892; --pine-ink: #0E1512; --coral: #F27A5E; --canvas: #222A26; --chip: #24302B; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #121715; --sheet: #1A211E; --ink: #E9EEEA; --muted: #9AA7A0; --line: #2A3430;
+  --pine: #4FB892; --pine-ink: #0E1512; --coral: #F27A5E; --canvas: #222A26; --chip: #24302B; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 14px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.wrap { max-width: 1280px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
+
+/* top bar */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; align-items: center; gap: 20px; padding-block: 14px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 800; font-size: 20px; letter-spacing: -0.01em; white-space: nowrap; }
+.brand svg { width: 30px; height: 30px; }
+.search { flex: 1 1 280px; position: relative; min-width: 0; }
+.search input { width: 100%; height: 46px; border-radius: 999px; border: 1px solid var(--line); background: var(--sheet); padding: 0 18px 0 44px; font-size: 15px; }
+.search svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); }
+.count { color: var(--muted); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* intro + controls */
+.intro { padding-block: 32px 8px; display: grid; gap: 10px; }
+.intro h1 { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 5vw, 52px); line-height: 1; letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
+.intro p { margin: 0; color: var(--muted); max-width: 62ch; line-height: 1.55; font-size: 15px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; padding-block: 18px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 500; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.chip .n { opacity: .6; margin-left: 4px; font-variant-numeric: tabular-nums; }
+.group { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.sw { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line); padding: 0; }
+.sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--pine); }
+.sw.t { background: conic-gradient(#ccc 25%, #fff 0 50%, #ccc 0 75%, #fff 0) 0 0/10px 10px; }
+input[type=range] { accent-color: var(--pine); width: 110px; }
+.spacer { flex: 1; }
+
+/* grid */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--cell, 240px)), 1fr)); gap: 16px; padding-block: 4px 56px; }
+.card { background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; transition: border-color .15s, transform .15s; }
+.card:hover { border-color: var(--pine); }
+.card .art { all: unset; cursor: pointer; display: block; aspect-ratio: 1 / 1; background: var(--bgc, var(--canvas)); padding: 8%; }
+.card .art:focus-visible { outline: 2px solid var(--pine); outline-offset: -2px; }
+.card .art svg { width: 100%; height: 100%; display: block; }
+.card .meta { display: flex; align-items: center; gap: 8px; padding: 12px 12px 12px 14px; border-top: 1px solid var(--line); }
+.card .t { min-width: 0; flex: 1; }
+.card .name { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .cat { color: var(--muted); font-size: 12px; }
+.dl { display: inline-flex; gap: 4px; }
+.mini { border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 5px 8px; font-family: var(--mono); font-size: 11px; font-weight: 500; }
+.mini:hover { background: var(--pine); color: var(--pine-ink); border-color: var(--pine); }
+.empty { padding: 60px 0; text-align: center; color: var(--muted); grid-column: 1 / -1; }
+
+/* detail */
+.detail { padding-block: 24px 64px; }
+.back { border: 0; background: none; color: var(--muted); padding: 6px 0; font-weight: 500; }
+.back:hover { color: var(--ink); }
+.dgrid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; margin-top: 12px; }
+@media (max-width: 820px) { .dgrid { grid-template-columns: minmax(0, 1fr); } }
+.stage { background: var(--bgc, var(--canvas)); border: 1px solid var(--line); border-radius: 18px; aspect-ratio: 4 / 3.4; display: flex; align-items: center; justify-content: center; padding: 8%; }
+.stage svg { width: 100%; height: 100%; }
+.panel { display: grid; gap: 20px; align-content: start; }
+.panel h2 { font-family: var(--display); font-weight: 800; font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.02em; line-height: 1.05; margin: 0; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { background: var(--chip); border-radius: 6px; padding: 3px 8px; font-size: 12px; color: var(--muted); }
+.specs { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-family: var(--mono); font-size: 12px; margin: 0; }
+.specs dt { color: var(--muted); }
+.specs dd { margin: 0; font-variant-numeric: tabular-nums; }
+.field { display: grid; gap: 8px; }
+.label { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; flex-wrap: wrap; }
+.seg button { border: 0; background: transparent; border-radius: 7px; padding: 7px 12px; font-size: 13px; font-weight: 500; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.primary { border: 0; background: var(--pine); color: var(--pine-ink); border-radius: 12px; height: 50px; font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.primary:hover { filter: brightness(1.08); }
+.ghost { border: 1px solid var(--line); background: transparent; border-radius: 12px; height: 44px; font-weight: 500; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.note { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0; }
+.more { margin-top: 40px; }
+.more h3 { font-family: var(--display); font-size: 20px; margin: 0 0 14px; }
+
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 10px; font-size: 13px; z-index: 20; max-width: calc(100% - 32px); }
+footer { border-top: 1px solid var(--line); padding-block: 22px; color: var(--muted); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<header class="bar">
+  <div class="wrap">
+    <div class="brand" aria-label="Isométrica Café">
+      <svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="12" fill="var(--pine)"/><ellipse rx="5" ry="6.7" fill="var(--paper)" transform="rotate(-25)"/><path d="M-.6,-6 C2.4,-1.8 -2.4,1.8 .6,6" fill="none" stroke="var(--pine)" stroke-width="1.3" stroke-linecap="round" transform="rotate(-25)"/></svg>
+      Isométrica Café
+    </div>
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Buscar ilustraciones: barista, auto, bicicleta…" autocomplete="off" aria-label="Buscar ilustraciones">
+    </label>
+    <span class="count" id="count"></span>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer><div class="wrap">Set original de ilustraciones isométricas · SVG vectorial editable · PNG hasta 4096 px · Marca “CAFÉ” es un placeholder genérico reemplazable.</div></footer>
+
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+const DATA = /*__DATA__*/[];
+const CATS = ['Todas', 'Personas', 'Lugares', 'Mobiliario', 'Vehículos', 'Objetos'];
+const BGS = [
+  { id: 'canvas', label: 'Lienzo', css: 'var(--canvas)', png: '#F6F4EF' },
+  { id: 'white', label: 'Blanco', css: '#FFFFFF', png: '#FFFFFF' },
+  { id: 'pine', label: 'Verde', css: '#1D6B57', png: '#1D6B57' },
+  { id: 'ink', label: 'Oscuro', css: '#1B2420', png: '#1B2420' },
+  { id: 'none', label: 'Transparente', css: 'transparent', png: null },
+];
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('iso:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('iso:' + k, JSON.stringify(v)); } catch {} },
+};
+const state = { q: '', cat: 'Todas', bg: store.get('bg', 'canvas'), cell: store.get('cell', 240), fmt: 'svg', px: 2048, pngBg: false };
+const $ = (s, r = document) => r.querySelector(s);
+const app = $('#app');
+let downloads = null;
+(async () => { try { downloads = await window.claude?.use?.('downloads'); } catch { downloads = null; } })();
+
+const bgOf = (id) => BGS.find((b) => b.id === id) || BGS[0];
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2600); }
+const fmtKB = (n) => (n / 1024).toFixed(1) + ' KB';
+// shared scale: every preview frames at least a 200-unit square so people and buildings keep true relative size
+const inline = (it, min = 200) => {
+  const [x, y, w, h] = it.vb, S = Math.max(w, h, min), cx = x + w / 2, cy = y + h / 2;
+  return it.svg.replace(/ viewBox="[^"]+" width="\d+" height="\d+"/, ` viewBox="${(cx - S / 2).toFixed(1)} ${(cy - S / 2).toFixed(1)} ${S.toFixed(1)} ${S.toFixed(1)}" role="img" aria-label="${it.name}"`);
+};
+const SIZES = [512, 1024, 2048, 4096];
+const dims = (it, px) => { const [, , w, h] = it.vb, k = px / Math.max(w, h); return [Math.round(w * k), Math.round(h * k)]; };
+
+function filtered() {
+  const q = state.q.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  return DATA.filter((it) => (state.cat === 'Todas' || it.cat === state.cat) &&
+    (!q || (it.name + ' ' + it.tags + ' ' + it.cat).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q)));
+}
+
+// ---------- export ----------
+function svgFile(it) { return '<?xml version="1.0" encoding="UTF-8"?>\n' + it.svg; }
+function pngBlob(it, px, bg) {
+  const [W, H] = dims(it, px);
+  const src = it.svg.replace(/width="\d+" height="\d+"/, `width="${W}" height="${H}"`);
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const x = c.getContext('2d');
+      if (bg) { x.fillStyle = bg; x.fillRect(0, 0, W, H); }
+      x.drawImage(img, 0, 0, W, H);
+      c.toBlob((b) => (b ? res(b) : rej(new Error('png'))), 'image/png');
+    };
+    img.onerror = rej;
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src);
+  });
+}
+async function save(it, fmt, px = 2048, withBg = false) {
+  if (!downloads) { toast('La descarga no está disponible en esta vista. Usa “Copiar SVG”.'); return; }
+  try {
+    let filename, data;
+    if (fmt === 'svg') { filename = it.id + '.svg'; data = new Blob([svgFile(it)], { type: 'image/svg+xml' }); }
+    else { const bg = withBg ? bgOf(state.bg).png : null; data = await pngBlob(it, px, bg); filename = `${it.id}-${px}px.png`; }
+    await downloads.save({ filename, data });
+    toast('Guardado: ' + filename);
+  } catch (e) {
+    const code = e && e.code;
+    if (code === 'declined') toast('Descarga cancelada.');
+    else if (code === 'rate_limited') toast('Hay una descarga en curso. Intenta en unos segundos.');
+    else if (code === 'host_unavailable') toast('Esta app no puede guardar archivos. Ábrelo en un navegador.');
+    else toast('No se pudo descargar. Copia el SVG como alternativa.');
+  }
+}
+async function copySVG(it) {
+  try { await navigator.clipboard.writeText(it.svg); toast('Código SVG copiado'); }
+  catch { toast('No se pudo copiar. Selecciona el código manualmente.'); }
+}
+
+// ---------- views ----------
+function controls() {
+  const counts = Object.fromEntries(CATS.map((c) => [c, c === 'Todas' ? DATA.length : DATA.filter((d) => d.cat === c).length]));
+  return `<div class="controls">
+    <div class="chips" role="group" aria-label="Categorías">${CATS.map((c) => `<button class="chip" data-cat="${c}" aria-pressed="${state.cat === c}">${c}<span class="n">${counts[c]}</span></button>`).join('')}</div>
+    <div class="spacer"></div>
+    <div class="group">Fondo ${BGS.map((b) => `<button class="sw${b.id === 'none' ? ' t' : ''}" data-bg="${b.id}" title="${b.label}" aria-label="Fondo ${b.label}" aria-pressed="${state.bg === b.id}" style="${b.id === 'none' ? '' : 'background:' + b.css}"></button>`).join('')}</div>
+    <label class="group" for="size">Tamaño <input id="size" type="range" min="160" max="360" step="20" value="${state.cell}"></label>
+  </div>`;
+}
+function card(it) {
+  return `<article class="card">
+    <button class="art" data-open="${it.id}" aria-label="Ver ${it.name}">${inline(it)}</button>
+    <div class="meta"><div class="t"><div class="name">${it.name}</div><div class="cat">${it.cat}</div></div>
+      <div class="dl"><button class="mini" data-svg="${it.id}" title="Descargar SVG">SVG</button><button class="mini" data-png="${it.id}" title="Descargar PNG 2048 px">PNG</button></div></div>
+  </article>`;
+}
+function renderList() {
+  const list = filtered();
+  $('#count').textContent = `${list.length} de ${DATA.length}`;
+  app.innerHTML = `<div class="wrap">
+    <section class="intro"><h1>${DATA.length} ilustraciones isométricas para café</h1>
+      <p>Personas, locales, mobiliario urbano, vehículos y producto, dibujados sobre la misma grilla de 30°. Haz clic en una pieza para ver su ficha y exportarla en SVG o PNG.</p></section>
+    ${controls()}
+    <div class="grid" id="grid" style="--cell:${state.cell}px;--bgc:${bgOf(state.bg).css}">${list.map(card).join('') || `<p class="empty">Nada coincide con “${state.q.replace(/[<&]/g, '')}”. Prueba con “auto”, “mesa” o “barista”.</p>`}</div>
+  </div>`;
+}
+function renderDetail(it) {
+  $('#count').textContent = `${DATA.indexOf(it) + 1} de ${DATA.length}`;
+  const [, , w, h] = it.vb;
+  const sizeSVG = new Blob([svgFile(it)]).size;
+  const related = DATA.filter((d) => d.cat === it.cat && d.id !== it.id).slice(0, 4);
+  const bg = bgOf(state.bg);
+  app.innerHTML = `<div class="wrap detail">
+    <button class="back" data-home>← Todas las ilustraciones</button>
+    <div class="dgrid">
+      <div class="stage" style="--bgc:${bg.css}">${inline(it, 160)}</div>
+      <div class="panel">
+        <div><div class="label">${it.cat}</div><h2>${it.name}</h2></div>
+        <div class="tags">${it.tags.split(' ').map((t) => `<span class="tag">${t}</span>`).join('')}</div>
+        <dl class="specs"><dt>Archivo</dt><dd>${it.id}</dd><dt>Lienzo</dt><dd>${Math.round(w)} × ${Math.round(h)} u</dd><dt>SVG</dt><dd>${fmtKB(sizeSVG)} · vectorial</dd><dt>PNG</dt><dd>${dims(it, state.px).join(' × ')} px</dd></dl>
+        <div class="field"><span class="label">Formato</span>
+          <div class="seg" role="group" aria-label="Formato">${['svg', 'png'].map((f) => `<button data-fmt="${f}" aria-pressed="${state.fmt === f}">${f.toUpperCase()}</button>`).join('')}</div></div>
+        <div class="field" ${state.fmt === 'png' ? '' : 'hidden'}><span class="label">Tamaño (lado largo)</span>
+          <div class="seg" role="group" aria-label="Tamaño PNG">${SIZES.map((s) => `<button data-px="${s}" aria-pressed="${state.px === s}">${s} px</button>`).join('')}</div></div>
+        <div class="field" ${state.fmt === 'png' ? '' : 'hidden'}><span class="label">Fondo del PNG</span>
+          <div class="seg" role="group" aria-label="Fondo PNG"><button data-pngbg="0" aria-pressed="${!state.pngBg}">Transparente</button><button data-pngbg="1" aria-pressed="${state.pngBg}" ${bg.png ? '' : 'disabled'}>${bg.label}</button></div></div>
+        <div class="field"><span class="label">Vista previa</span>
+          <div class="group" style="text-transform:none;letter-spacing:0">${BGS.map((b) => `<button class="sw${b.id === 'none' ? ' t' : ''}" data-bg="${b.id}" title="${b.label}" aria-label="Fondo ${b.label}" aria-pressed="${state.bg === b.id}" style="${b.id === 'none' ? '' : 'background:' + b.css}"></button>`).join('')}</div></div>
+        <button class="primary" data-save="${it.id}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19h14"/></svg>Descargar ${state.fmt === 'svg' ? 'SVG' : `PNG ${state.px} px`}</button>
+        <div class="row2"><button class="ghost" data-copy="${it.id}">Copiar SVG</button><button class="ghost" data-next="${it.id}">Siguiente →</button></div>
+        <p class="note">El SVG es 100% vectorial: se puede editar en Figma o Illustrator. La marca “CAFÉ” y el sello del grano son placeholders genéricos, listos para reemplazar por los activos oficiales con licencia.</p>
+      </div>
+    </div>
+    ${related.length ? `<section class="more"><h3>Más en ${it.cat}</h3><div class="grid" style="--cell:200px;--bgc:${bg.css}">${related.map(card).join('')}</div></section>` : ''}
+  </div>`;
+}
+function route() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const it = DATA.find((d) => d.id === id);
+  if (it) { renderDetail(it); window.scrollTo(0, 0); } else renderList();
+}
+
+// ---------- events ----------
+$('#q').addEventListener('input', (e) => { state.q = e.target.value; if (location.hash) { history.replaceState(null, '', location.pathname); } renderList(); });
+app.addEventListener('input', (e) => {
+  if (e.target.id === 'size') { state.cell = +e.target.value; store.set('cell', state.cell); $('#grid').style.setProperty('--cell', state.cell + 'px'); }
+});
+app.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset, find = (id) => DATA.find((x) => x.id === id);
+  if (d.open) location.hash = d.open;
+  else if (d.home !== undefined) { location.hash = ''; }
+  else if (d.cat) { state.cat = d.cat; renderList(); }
+  else if (d.bg) { state.bg = d.bg; store.set('bg', d.bg); if (!bgOf(d.bg).png) state.pngBg = false; route(); }
+  else if (d.svg) save(find(d.svg), 'svg');
+  else if (d.png) save(find(d.png), 'png', 2048, false);
+  else if (d.fmt) { state.fmt = d.fmt; route(); }
+  else if (d.px) { state.px = +d.px; route(); }
+  else if (d.pngbg) { state.pngBg = d.pngbg === '1'; route(); }
+  else if (d.save) save(find(d.save), state.fmt, state.px, state.pngBg);
+  else if (d.copy) copySVG(find(d.copy));
+  else if (d.next) { const i = DATA.findIndex((x) => x.id === d.next); location.hash = DATA[(i + 1) % DATA.length].id; }
+});
+window.addEventListener('hashchange', route);
+route();
+</script>
